@@ -1,0 +1,230 @@
+// Phases P15–P21.
+export const phasesC = [
+{
+  id: 'p15', code: '15', title: 'The OS interface and VFS', layer: 'OS interface', days: 25,
+  objective: `Everything SQLite does to storage passes through one struct of function pointers: the VFS. It is how SQLite runs on Unix, Windows, WASM and embedded flash, and it is the most powerful extension point for systems work. Read the Unix implementation, including its decades of scar tissue around POSIX locks, then write VFS shims of your own.`,
+  read: [
+    ['vfs.html', 'Required.'], ['cksumvfs.html', 'A real shim that stores a checksum in each page’s reserved bytes.'],
+    ['shortnames.html', ''], ['useovernet.html', 'Re-read with the locking code open.'],
+    ['rsync.html', 'sqlite3_rsync: syncing live databases by page hashes.'],
+  ],
+  code: [
+    ['src/os.c', 'Thin wrappers that dispatch to the current VFS.'],
+    ['src/os_unix.c — I/O', '<code>unixOpen()</code>, <code>unixRead()</code>/<code>unixWrite()</code> on <code>pread</code>/<code>pwrite</code>, <code>unixSync()</code> and <code>full_fsync()</code>.'],
+    ['src/os_unix.c — locks', 'The long comment on POSIX advisory locks, <code>unixInodeInfo</code>, <code>unixLock()</code>, the byte ranges PENDING_BYTE (0x40000000), RESERVED_BYTE and SHARED_FIRST/SHARED_SIZE.'],
+    ['src/os_win.c, src/os_kv.c, src/memdb.c', 'Windows locking with <code>LockFileEx</code>; the key-value VFS used by WASM; the in-memory database VFS.'],
+    ['src/test_demovfs.c', 'A minimal, readable VFS. Start here.'],
+    ['src/test_vfs.c, src/test_multiplex.c, src/test_quota.c', 'The test VFS used for fault injection; file splitting; quotas.'],
+    ['ext/misc/vfstrace.c, ext/misc/cksumvfs.c, ext/misc/appendvfs.c, ext/misc/memvfs.c', 'Production-quality shims to learn from.'],
+  ],
+  beyond: [
+    ['REPO', 'sql.js-httpvfs — SQLite over HTTP range requests', 'https://github.com/phiresky/sql.js-httpvfs', 'A read-only VFS that queries a database hosted on a static site.'],
+    ['POST', 'SQLite on a static host — Sijin Joseph', 'https://sijinjoseph.com/post/2021-07-20-sqlite-on-a-static-host/', 'How a VFS made of HTTP requests works.'],
+    ['REPO', 'wa-sqlite — WebAssembly SQLite with pluggable VFSes', 'https://github.com/rhashimoto/wa-sqlite', 'See the discussion on VFS benchmarks including the official OPFS VFS.'],
+    ['DOC', 'SQLite WASM and its OPFS VFSes', 'https://sqlite.org/wasm', 'The official browser build.'],
+    ['POST', 'File-private POSIX locks (OFD locks) — LWN', 'https://lwn.net/Articles/586904/', 'The Linux fix for the POSIX lock problem os_unix.c works around.'],
+    ['REPO', 'LazyFS — FUSE filesystem that loses unsynced writes', 'https://github.com/dsrhaslab/lazyfs', 'Simulates power loss for applications.'],
+  ],
+  ex: [
+    ['warm', 'Trace a transaction through a shim', 'Load <code>vfstrace</code> over the unix VFS and log every xRead, xWrite, xSync and xLock of one commit. Match the log line by line with your Phase 13 strace.'],
+    ['deep', 'logvfs from scratch', 'Write a shim VFS without copying vfstrace that counts bytes read and written per file kind (main, journal, WAL, temp, sub-journal) using the <code>SQLITE_OPEN_*</code> flags passed to xOpen.'],
+    ['deep', 'Power-cut VFS', 'An in-memory VFS that buffers unsynced writes per file and, on a simulated crash, drops, reorders or tears them. Run 10k random crash points in rollback and WAL modes; assert <code>integrity_check</code> and durability of every acknowledged commit at each <code>synchronous</code> level.'],
+    ['brutal', 'OFD locks', 'In a copy of <code>os_unix.c</code>, implement locking with <code>F_OFD_SETLK</code> and delete the <code>unixInodeInfo</code> sharing workaround. Prove with a multi-threaded, multi-connection test that behaviour is unchanged and the original pitfall is gone.'],
+  ],
+  check: [
+    'List the methods of <code>sqlite3_vfs</code> and <code>sqlite3_io_methods</code> and what versions 2 and 3 added.',
+    'Why is the page that contains byte offset 0x40000000 never used?',
+    'Why does os_unix.c keep one <code>unixInodeInfo</code> per inode instead of per file descriptor?',
+  ],
+},
+{
+  id: 'p16', code: '16', title: 'Memory, mutexes and threads', layer: 'Accessories', days: 10,
+  objective: `SQLite is designed to survive running out of memory without leaking or corrupting anything, to run with a fixed memory budget, and to be safe across threads in several configurable modes. Read the allocators and the mutex layer, then prove the OOM guarantees with fault injection.`,
+  read: [
+    ['malloc.html', 'Lookaside, memsys3/5, page-cache memory, hard heap limits. Required.'],
+    ['threadsafe.html', 'Single-thread, multi-thread and serialized.'],
+    ['memstat.html', ''], ['limits.html', 'Re-read with the code that enforces each limit.'],
+  ],
+  code: [
+    ['src/malloc.c', '<code>sqlite3DbMallocRaw()</code>, lookaside slots, memory accounting.'],
+    ['src/mem1.c, src/mem2.c, src/mem3.c, src/mem5.c', 'System allocator wrapper, debug allocator, first-fit and buddy allocators.'],
+    ['src/mutex.c, src/mutex_unix.c, src/mutex_w32.c, src/mutex_noop.c', 'The mutex abstraction and its implementations.'],
+    ['src/threads.c, src/status.c', 'Worker threads (used by the sorter) and status counters.'],
+  ],
+  beyond: [
+    ['DOC', 'sqlite3_config() and sqlite3_db_config()', 'https://www.sqlite.org/c3ref/config.html', 'Every global knob, including heap, lookaside and page cache memory.'],
+  ],
+  ex: [
+    ['warm', 'Fixed heap', 'Run with <code>SQLITE_CONFIG_HEAP</code> on a 4 MB buffer using memsys5. Find the smallest heap for your workload, then read <code>mem5.c</code> and explain its fragmentation behaviour.'],
+    ['deep', 'Lookaside economics', 'Measure <code>SQLITE_DBSTATUS_LOOKASIDE_HIT</code> and the MISS counters under different lookaside sizes; show the effect on cachegrind instruction counts.'],
+    ['brutal', 'OOM at every allocation', 'Using <code>do_faultsim_test</code> from <code>test/malloc_common.tcl</code>, inject a malloc failure at every allocation inside <code>CREATE INDEX</code> and a multi-row UPDATE. Assert no leaks, the right error, and an intact database every time.'],
+  ],
+  check: [
+    'Compare <code>SQLITE_THREADSAFE=0/1/2</code> and the per-connection open flags.',
+    'Why is lookaside faster than the system allocator, and when does it fall back?',
+  ],
+},
+{
+  id: 'p17', code: '17', title: 'Virtual tables and the extension engines', layer: 'Extensions', days: 30,
+  objective: `Virtual tables let C code pose as tables the planner can optimise. FTS5, R*Tree, JSON table functions, the session extension and the new vec1 vector extension are all built on this and related interfaces. Master the <code>xBestIndex</code> contract, read the big extensions, and build a storage engine that lives inside shadow tables.`,
+  read: [
+    ['vtab.html', 'Required: xBestIndex, shadow tables, eponymous tables, table-valued functions.'],
+    ['vtablist.html', ''], ['lang_createvtab.html', ''],
+    ['fts5.html', 'Deep pass: tokenizers, auxiliary functions, the on-disk data structures.'], ['fts3.html', ''],
+    ['rtree.html', ''], ['geopoly.html', ''], ['sessionintro.html', ''], ['session.html', ''], ['rbu.html', ''],
+    ['vec1.html', 'The official vector similarity search extension.'], ['vec1doc.html', ''], ['vec1ref.html', ''], ['vec1bench.html', ''],
+    ['csv.html', ''], ['carray.html', ''], ['series.html', ''], ['zipfile.html', ''], ['stmt.html', ''], ['undoredo.html', ''],
+  ],
+  code: [
+    ['src/vtab.c', 'Module registration, xCreate/xConnect, transactions on virtual tables.'],
+    ['src/where.c', '<code>whereLoopAddVirtual()</code> and <code>whereLoopAddVirtualOne()</code>: how xBestIndex is called repeatedly.'],
+    ['ext/misc/series.c', 'The simplest complete virtual table. Read it after writing your own.'],
+    ['ext/misc/csv.c, ext/misc/closure.c', 'A file-backed table and a transitive-closure engine.'],
+    ['ext/fts5/', '<code>fts5_index.c</code> (segments, doclists, merges), <code>fts5_storage.c</code> (shadow tables), <code>fts5_expr.c</code>, <code>fts5_aux.c</code> (bm25).'],
+    ['ext/rtree/rtree.c, ext/session/sqlite3session.c', 'Spatial index in shadow tables; changeset capture via the pre-update hook.'],
+  ],
+  beyond: [
+    ['REPO', 'sqlite-vec', 'https://github.com/asg017/sqlite-vec', 'A modern vector-search virtual table; compare its design with vec1.'],
+    ['REPO', 'sqlean', 'https://github.com/nalgeon/sqlean', 'Extension collection with several table-valued functions.'],
+    ['POST', 'Simon Willison’s SQLite TILs (FTS5 and virtual tables)', 'https://til.simonwillison.net/sqlite', ''],
+  ],
+  ex: [
+    ['warm', 'generate_series from zero', 'Implement it yourself with xBestIndex handling start/stop/step equality constraints and a consumed ORDER BY. Only then read <code>series.c</code> and list what you missed.'],
+    ['deep', 'A /proc virtual table', 'Expose process data with hidden columns as table-valued-function arguments: <code>SELECT * FROM proc_fd(1234)</code>. Make the planner prefer the pid constraint.'],
+    ['deep', 'Read FTS5’s mind', 'Index a large corpus, then decode a row of the <code>%_data</code> shadow table by hand (segment leaf, doclist varints). Explain automerge, crisismerge and the <code>optimize</code> command.'],
+    ['brutal', 'An LSM engine in shadow tables', 'A key-value virtual table with an in-memory memtable and sorted runs stored as rows in shadow tables; range scans via xBestIndex; xUpdate; transactions and savepoints; and an <code>xIntegrity</code> checker (3.44+).'],
+    ['brutal', 'Last-writer-wins sync with sessions', 'Capture changesets on device A, apply them on device B with conflicts, and write a conflict handler implementing last-writer-wins on a timestamp column. Fuzz the merge order.'],
+  ],
+  check: [
+    'Why does the planner call xBestIndex several times per query, and what is different between calls?',
+    'What is a shadow table, and how does SQLite protect it from ordinary writes?',
+  ],
+},
+{
+  id: 'p18', code: '18', title: 'Testing, fuzzing and verification', layer: 'Quality', days: 25,
+  objective: `SQLite’s reliability comes from testing at a scale few projects attempt: hundreds of times more test code than library code, 100% branch coverage from TH3, anomaly testing for OOM, I/O errors and crashes, and continuous fuzzing. Learn the harness well enough to test your own changes like the core team does, then hunt bugs with modern research tools.`,
+  read: [
+    ['testing.html', 'Required.'], ['th3.html', ''], ['assert.html', '<code>ALWAYS()</code>, <code>NEVER()</code> and <code>testcase()</code>.'],
+    ['qmplan.html', 'The quality management plan.'], ['requirements.html', ''], ['cves.html', 'Read every entry; pick one for the brutal exercise.'],
+  ],
+  code: [
+    ['test/tester.tcl', '<code>do_test</code>, <code>do_execsql_test</code>, <code>do_catchsql_test</code>.'],
+    ['test/malloc_common.tcl', '<code>do_faultsim_test</code>: OOM and I/O error injection.'],
+    ['test/testrunner.tcl', 'How <code>make devtest</code> and the release test permutations are run.'],
+    ['test/fuzzcheck.c, test/fuzzdata*.db', 'The fuzz-regression runner and its corpus.'],
+    ['test/speedtest1.c', 'The benchmark used for performance work.'],
+    ['src/test1.c and the src/test_*.c files', 'Tcl commands compiled into <code>testfixture</code>.'],
+  ],
+  beyond: [
+    ['REPO', 'SQLancer', 'https://github.com/sqlancer/sqlancer', 'Finds logic bugs with PQS, NoREC and TLP oracles; hundreds of SQLite bugs reported.'],
+    ['PAPER', 'SQLancer papers (PQS OSDI ’20, NoREC ESEC/FSE ’20, TLP OOPSLA ’20)', 'https://github.com/sqlancer/sqlancer/blob/main/docs/PAPERS.md', ''],
+    ['PAPER', 'Finding Bugs in Database Systems via Query Partitioning (TLP)', 'https://www.manuelrigger.at/preprints/TLP.pdf', ''],
+    ['PAPER', 'Testing Database Engines via Query Plan Guidance (ICSE ’23)', 'https://arxiv.org/pdf/2312.17510', ''],
+    ['DOC', 'sqllogictest', 'https://www.sqlite.org/sqllogictest/doc/trunk/about.wiki', 'Cross-engine correctness tests.'],
+    ['REPO', 'CrashTestFuzz — fuzzing DBMS data-loss bugs with LazyFS', 'https://github.com/LSchlierf/CrashTestFuzz', ''],
+    ['POST', 'Introducing Limbo: a complete rewrite of SQLite in Rust (Turso)', 'https://turso.tech/blog/introducing-limbo-a-complete-rewrite-of-sqlite-in-rust', 'Why deterministic simulation testing was central to the rewrite.'],
+  ],
+  ex: [
+    ['warm', 'Test your own operator', 'Write ten Tcl tests for your Phase 06 <code>**</code> operator with <code>do_execsql_test</code> and <code>do_catchsql_test</code>, and run them in <code>testfixture</code>.'],
+    ['warm', 'Run the fuzz corpus', 'Build with ASan and UBSan and run <code>fuzzcheck</code> over <code>test/fuzzdata*.db</code>.'],
+    ['deep', 'Find uncovered branches', 'Build with gcov, run <code>make devtest</code>, and find five branches in <code>where.c</code> not covered by the public Tcl tests (TH3 is not public). Write tests that cover them.'],
+    ['deep', 'Let SQLancer find your bug', 'Plant a subtle planner bug (for example, invert a condition in <code>whereexpr.c</code>). Time how long NoREC and TLP take to find it. Remove it.'],
+    ['brutal', 'A file-format fuzzer', 'A libFuzzer harness that mutates pages of seed databases, opens them, and runs <code>integrity_check</code> plus queries. Triage and minimise every crash; check whether trunk already fixed it.'],
+    ['brutal', 'Reproduce a CVE', 'Pick an entry from <code>cves.html</code>, reproduce it on the affected version, minimise the proof of concept, then find and explain the fix check-in.'],
+  ],
+  check: [
+    'What is MC/DC coverage, and why does avionics-grade testing demand it?',
+    'What do <code>ALWAYS()</code> and <code>NEVER()</code> compile to in release, debug and coverage builds?',
+  ],
+},
+{
+  id: 'p19', code: '19', title: 'Performance engineering and operations', layer: 'Quality', days: 14,
+  objective: `SQLite’s developers measure performance in CPU instructions with cachegrind, not wall-clock time, and they have made the library steadily faster release after release that way. Learn their method, learn the operational tools, and earn a measured speed-up of your own.`,
+  read: [
+    ['cpu.html', 'Required: the cachegrind methodology.'], ['footprint.html', ''], ['speed.html', 'Historical; read for method, not numbers.'],
+    ['fasterthanfs.html', ''], ['sqldiff.html', ''], ['dbhash.html', ''], ['backup.html', ''],
+  ],
+  code: [
+    ['test/speedtest1.c', 'The standard workload.'],
+    ['tool/spaceanal.tcl', 'The source of <code>sqlite3_analyzer</code>.'],
+  ],
+  beyond: [
+    ['POST', 'Towards Inserting One Billion Rows in SQLite Under A Minute — avi.im', 'https://avi.im/blag/2021/fast-sqlite-inserts/', 'A practical bulk-load investigation.'],
+    ['DOC', 'Flame Graphs — Brendan Gregg', 'https://www.brendangregg.com/flamegraphs.html', ''],
+    ['DOC', 'bpftrace: dynamic user probes (uprobes)', 'https://bpftrace.org/hol/user-probes', 'Trace <code>sqlite3_step</code> latency without recompiling.'],
+    ['REPO', 'bpftrace', 'https://github.com/bpftrace/bpftrace', ''],
+  ],
+  ex: [
+    ['warm', 'Reproduce cpu.html', 'Run speedtest1 under cachegrind at -O0, -Os, -O2 and -O3, amalgamation vs separate files. Tabulate instruction counts.'],
+    ['deep', 'Bulk-load challenge', 'Maximise the rows/second of a bulk insert: prepared statements, batching, page size, WITHOUT ROWID, pragmas. Explain each gain with a flame graph.'],
+    ['deep', 'Where does a join spend its time?', 'Profile a join-heavy query and attribute the top five functions. Expect names like <code>sqlite3VdbeExec</code>, <code>sqlite3BtreeIndexMoveto</code> and <code>sqlite3VdbeRecordCompare</code>; explain why each is there.'],
+    ['brutal', 'Earn a real speed-up', 'Find a change in the VDBE, b-tree or planner that reduces cachegrind instructions for a workload without hurting others. Write it up the way a forum post to the developers would be written.'],
+  ],
+  check: [
+    'Why are instruction counts a better optimisation target than wall-clock time for a library like SQLite?',
+  ],
+},
+{
+  id: 'p20', code: '20', title: 'The ecosystem and distributed SQLite', layer: 'Beyond the core', days: 21,
+  objective: `People have attached SQLite to Raft, object storage, FUSE, FoundationDB, CRDTs and browsers, and have rewritten it in Rust. Each project hooks a different layer you now understand. Study where and why each one hooks in; this is the bridge to your capstones.`,
+  read: [
+    ['rsync.html', ''], ['lts.html', ''], ['famous.html', ''], ['mostdeployed.html', ''],
+  ],
+  code: [
+    ['(other codebases)', 'Read the integration points: Litestream’s WAL shadowing, LiteFS’s FUSE layer, rqlite’s statement log, dqlite’s replicated WAL frames, mvsqlite’s page store.'],
+  ],
+  beyond: [
+    ['POST', 'Twelve years of distributed SQLite — Philip O’Toole (rqlite)', 'https://philipotoole.com/twelve-years-of-distributed-sqlite/', 'Consensus-first vs streaming-first designs.'],
+    ['REPO', 'rqlite — Raft-replicated SQLite', 'https://github.com/rqlite/rqlite', ''],
+    ['REPO', 'dqlite — Canonical’s replicated SQLite', 'https://github.com/canonical/dqlite', ''],
+    ['REPO', 'LiteFS — FUSE-based replication', 'https://github.com/superfly/litefs', ''],
+    ['REPO', 'mvsqlite — MVCC SQLite on FoundationDB', 'https://github.com/losfair/mvsqlite', ''],
+    ['REPO', 'Marmot — multi-writer SQLite over NATS', 'https://github.com/maxpert/marmot', ''],
+    ['REPO', 'cr-sqlite — CRDTs as an extension', 'https://github.com/vlcn-io/cr-sqlite', ''],
+    ['DOC', 'Graft — comparison of SQLite replication approaches', 'https://graft.rs/docs/about/comparison/', 'Page-level replication to object storage.'],
+    ['REPO', 'Turso — SQLite-compatible database in Rust', 'https://github.com/tursodatabase/turso', ''],
+    ['REPO', 'libSQL — open-contribution fork of SQLite', 'https://github.com/tursodatabase/libsql', ''],
+    ['POST', 'Deep dive into Turso, the "SQLite rewrite in Rust"', 'https://kerkour.com/turso-sqlite', ''],
+    ['POST', 'Rickrolling Turso DB — a beginner’s guide to hacking it (avi.im)', 'https://avi.im/blag/2025/rickrolling-turso/', ''],
+    ['X', '@iavins on hacking the Turso codebase', 'https://x.com/iavins/status/1966144133254316298', ''],
+    ['POST', 'Zero-latency SQLite storage in every Durable Object (Cloudflare)', 'https://blog.cloudflare.com/sqlite-in-durable-objects/', ''],
+    ['VIDEO', 'Distributed SQLite with Litestream and LiteFS', 'https://www.youtube.com/watch?v=TmZrZFIumhM', ''],
+    ['DOC', 'hctree', 'https://sqlite.org/hctree', ''],
+  ],
+  ex: [
+    ['warm', 'Litestream end to end', 'Replicate to MinIO, kill the primary, restore to a point in time. Then find in Litestream’s source how it prevents SQLite from checkpointing frames it has not shipped.'],
+    ['deep', 'Statement log vs frame log', 'Compare rqlite (replicates SQL) with dqlite (replicates WAL frames). List every non-determinism problem the first must solve (<code>random()</code>, <code>datetime(\'now\')</code>, rowid assignment) and how it does.'],
+    ['deep', 'Page vs key validation', 'Write a design note comparing BEGIN CONCURRENT’s page-level conflict detection with hctree’s key-level validation, with three workloads where each wins.'],
+    ['brutal', 'Session-based replication', 'Capture a changeset per transaction on a primary, ship it over TCP, apply on a replica; measure lag; handle schema changes and replica restarts.'],
+  ],
+  check: [
+    'For each of Litestream, LiteFS, rqlite, dqlite, mvsqlite and cr-sqlite: which layer does it hook (SQL, sessions, WAL, VFS, FUSE), and what does that choice cost?',
+  ],
+},
+{
+  id: 'p21', code: '21', title: 'Contributing and owning a fork', layer: 'Beyond the core', days: 7,
+  objective: `SQLite is open source but not open contribution: the core team writes the code. What you can do is follow its development closely, report bugs well, and maintain a private branch that tracks trunk. This last phase turns your accumulated changes into a maintained fork.`,
+  read: [
+    ['copyright.html', 'Public domain, and why outside patches are rarely accepted.'],
+    ['privatebranch.html', 'Required: the procedure for keeping a fork in sync.'],
+    ['crew.html', ''], ['support.html', ''], ['news.html', ''], ['cves.html', ''],
+  ],
+  code: [
+    ['sqlite.org/src/timeline', 'The check-in timeline: read diffs daily for two weeks.'],
+  ],
+  beyond: [
+    ['DOC', 'SQLite Forum', 'https://sqlite.org/forum/', 'Where bugs are reported and design questions answered by the developers.'],
+    ['DOC', 'SQLite source timeline', 'https://sqlite.org/src/timeline', ''],
+    ['VIDEO', 'The Untold Story of SQLite — CoRecursive #066 with Richard Hipp', 'https://corecursive.com/066-sqlite-with-richard-hipp/', 'Origins, testing culture, and why it is built the way it is.'],
+    ['X', '@DRichardHipp — SQLite’s creator', 'https://x.com/DRichardHipp', ''],
+  ],
+  ex: [
+    ['warm', 'Read the timeline', 'For two weeks, read every trunk check-in diff and write one line on what changed and why.'],
+    ['deep', 'Maintain your branch', 'Put all your features from Phases 06–17 on a Fossil branch. Merge trunk weekly per <code>privatebranch.html</code>, resolving conflicts and keeping your tests green.'],
+    ['brutal', 'Report a real bug', 'Using your fuzzers or SQLancer, find a genuine bug, reduce it to a minimal script, confirm it on trunk, and post it to the forum.'],
+  ],
+  check: [
+    'Explain SQLite’s development and release process well enough to predict how your bug report will be handled.',
+  ],
+},
+];
