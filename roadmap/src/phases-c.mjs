@@ -118,7 +118,7 @@ export const phasesC = [
   beyond: [
     ['REPO', 'SQLancer', 'https://github.com/sqlancer/sqlancer', 'Finds logic bugs with PQS, NoREC and TLP oracles; hundreds of SQLite bugs reported.'],
     ['PAPER', 'SQLancer papers (PQS OSDI ’20, NoREC ESEC/FSE ’20, TLP OOPSLA ’20)', 'https://github.com/sqlancer/sqlancer/blob/main/docs/PAPERS.md', ''],
-    ['PAPER', 'Finding Bugs in Database Systems via Query Partitioning (TLP)', 'https://www.manuelrigger.at/preprints/TLP.pdf', ''],
+    ['PAPER', 'Finding Bugs in Database Systems via Query Partitioning (TLP)', 'https://www.manuelrigger.at/preprints/TLP.pdf', 'Read §3.1 to §3.3 for the method and §5.2 for the bugs.'],
     ['PAPER', 'Testing Database Engines via Query Plan Guidance (ICSE ’23)', 'https://arxiv.org/pdf/2312.17510', ''],
     ['DOC', 'sqllogictest', 'https://www.sqlite.org/sqllogictest/doc/trunk/about.wiki', 'Cross-engine correctness tests.'],
     ['REPO', 'CrashTestFuzz — fuzzing DBMS data-loss bugs with LazyFS', 'https://github.com/LSchlierf/CrashTestFuzz', ''],

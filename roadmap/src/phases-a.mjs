@@ -18,12 +18,8 @@ export const phasesA = [
     ['src/sqliteInt.h', 'Only skim: notice the macro style, <code>u8/u16/u32/i64</code> typedefs and how structs are forward-declared.'],
   ],
   beyond: [
-    ['BOOK', 'Beej’s Guide to C Programming', 'https://beej.us/guide/bgc/', 'Free, friendly, complete. Do every example by hand.'],
-    ['BOOK', 'Modern C — Jens Gustedt', 'https://gustedt.gitlabpages.inria.fr/modern-c/', 'Free. The rigorous second pass: object model, aliasing, undefined behaviour.'],
-    ['BOOK', 'Operating Systems: Three Easy Pieces (OSTEP)', 'https://pages.cs.wisc.edu/~remzi/OSTEP/', 'Free. Persistence chapters: files & directories, FSCK & journaling, flash SSDs.'],
-    ['BOOK', 'The Linux Programming Interface — Michael Kerrisk', 'https://man7.org/tlpi/', 'Chapters on file I/O, buffering, mmap and file locking. You will reread ch. 55 in Phase 15.'],
     ['POST', 'Files are hard — Dan Luu', 'https://danluu.com/file-consistency/', 'Why fsync semantics are subtle and why databases are paranoid.'],
-    ['PAPER', 'All File Systems Are Not Created Equal (OSDI ’14)', 'https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai', 'The ALICE study; SQLite is one of the applications it analyses.'],
+    ['PAPER', 'All File Systems Are Not Created Equal (OSDI ’14)', 'https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai', 'The ALICE study. Read §4.1 and §4.4, where SQLite is one of the programs tested.'],
     ['X', '@iavins: there are over a trillion SQLite databases in use', 'https://x.com/iavins/status/1774464622067679738', 'Motivation, and a practitioner worth following for DB internals posts.'],
   ],
   ex: [
@@ -64,8 +60,7 @@ export const phasesA = [
   ],
   beyond: [
     ['TOOL', 'SQLite Fiddle (WASM shell in the browser)', 'https://sqlite.org/fiddle', 'Run any snippet with zero setup.'],
-    ['BOOK', 'Use The Index, Luke — Markus Winand', 'https://use-the-index-luke.com/', 'Indexing from the developer’s side; perfect warm-up for the planner phase.'],
-    ['COURSE', 'CMU 15-445 Fall 2025 — lecture #02 Modern SQL', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'Andy Pavlo’s tour of advanced SQL; slides, notes and video.'],
+    ['COURSE', 'CMU 15-445 Fall 2025 — lecture #02 Modern SQL', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'Lecture #02 only. The textbook reading for it is DSC ch. 3 to 5.'],
     ['POST', 'Simon Willison’s SQLite TILs', 'https://til.simonwillison.net/sqlite', 'Hundreds of small, practical discoveries.'],
     ['X', '@simonw: devious tricks to push the envelope of SQLite (with @benbjohnson)', 'https://x.com/simonw/status/1504604448202518529', 'A thread/session announcement with two of the most prolific SQLite hackers.'],
   ],
@@ -136,7 +131,6 @@ export const phasesA = [
     ['src/loadext.c', 'How an extension receives the API routine table <code>sqlite3_api_routines</code>.'],
   ],
   beyond: [
-    ['BOOK', 'Using SQLite — Jay A. Kreibich (O’Reilly)', 'https://www.sqlite.org/books.html', 'Listed on the official books page; the best long-form C API book.'],
     ['REPO', 'sqlean — a set of SQLite extensions in C', 'https://github.com/nalgeon/sqlean', 'Clean, readable extension code to imitate.'],
     ['REPO', 'sqlite-vec — vector search extension', 'https://github.com/asg017/sqlite-vec', 'A modern, single-file C extension with a virtual table.'],
   ],
@@ -167,14 +161,13 @@ export const phasesA = [
     ['src/btreeInt.h', 'Read only the long header comment: it is a second copy of the file-format spec, written for implementers.'],
   ],
   beyond: [
-    ['COURSE', 'CMU 15-445/645 Intro to Database Systems (Fall 2025)', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'Lectures on storage, buffer pools, B+trees, execution, optimisation, concurrency and recovery. Slides, notes and videos are public.'],
-    ['VIDEO', 'CMU 15-445 Fall 2025 lecture playlist', 'https://www.youtube.com/playlist?list=PLSE8ODhjZXjYMAgsGH-GtY5rJYZ6zjsd5', 'Watch #03–#09 in this phase; the rest alongside Phases 08–14.'],
+    ['COURSE', 'CMU 15-445/645 Intro to Database Systems (Fall 2025)', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'For this topic: #03 and #05 (storage), #04 (memory), #08 (indexes), #21 and #22 (logging and recovery). Slides, notes and videos are public.'],
+    ['VIDEO', 'CMU 15-445 Fall 2025 lecture playlist', 'https://www.youtube.com/playlist?list=PLSE8ODhjZXjYMAgsGH-GtY5rJYZ6zjsd5', 'Lectures #03, #04 and #08 match the sections in this topic. The rest are named in the topics that use them.'],
     ['REPO', 'BusTub — CMU’s teaching DBMS', 'https://github.com/cmu-db/bustub', 'Do Project 1 (buffer pool manager) and Project 2 (B+tree index).'],
     ['COURSE', 'Let’s Build a Simple Database — cstack', 'https://cstack.github.io/db_tutorial/', 'Write a SQLite clone in C: REPL, pager, B-tree leaf and internal nodes. Source: github.com/cstack/db_tutorial.'],
     ['COURSE', 'CodeCrafters: Build your own SQLite', 'https://app.codecrafters.io/courses/sqlite/overview', 'Read real .db files: page headers, schema, records, index scans.'],
-    ['PAPER', 'Architecture of a Database System — Hellerstein, Stonebraker, Hamilton', 'https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf', 'The classic map of a DBMS; place every SQLite layer on it.'],
-    ['PAPER', 'SQLite: Past, Present, and Future (VLDB 2022)', 'https://www.vldb.org/pvldb/vol15/p3535-gaffney.pdf', 'Co-authored by Hipp and Kennedy: architecture, analytics performance, Bloom filters.'],
-    ['BOOK', 'SQLite Internals: How The World’s Most Used Database Works', 'https://www.compileralchemy.com/assets/books/foss_sqlite_internals.pdf', 'A free, compact walkthrough of the layers.'],
+    ['PAPER', 'Architecture of a Database System — Hellerstein, Stonebraker, Hamilton', 'https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf', 'Read §4.1 to §4.5, the path of a query, and place each SQLite layer on it.'],
+    ['PAPER', 'SQLite: Past, Present, and Future (VLDB 2022)', 'https://www.vldb.org/pvldb/vol15/p3535-gaffney.pdf', 'Read §4.2.4 on decoding records. The rest is measurement: skim it.'],
     ['POST', 'SQLite Internals: Pages & B-trees — Ben Johnson', 'https://fly.io/blog/sqlite-internals-btree/', 'The best illustrated introduction to SQLite’s page layout.'],
   ],
   ex: [
@@ -242,8 +235,7 @@ export const phasesA = [
     ['src/complete.c', '<code>sqlite3_complete()</code>: decides if text is a complete statement without the parser.'],
   ],
   beyond: [
-    ['BOOK', 'Crafting Interpreters — Robert Nystrom', 'https://craftinginterpreters.com/', 'Free online. Do "Scanning", "Representing Code" and "Parsing Expressions" before this phase.'],
-    ['VIDEO', 'CMU 15-445 Fall 2025 lecture videos', 'https://www.youtube.com/playlist?list=PLSE8ODhjZXjYMAgsGH-GtY5rJYZ6zjsd5', 'The query-planning lectures start with parsing and binding.'],
+    ['VIDEO', 'CMU 15-445 Fall 2025 lecture videos', 'https://www.youtube.com/playlist?list=PLSE8ODhjZXjYMAgsGH-GtY5rJYZ6zjsd5', 'Only the opening of #15 "Query Planning & Optimization I" is about parsing and binding.'],
   ],
   ex: [
     ['warm', 'Read a parser trace', 'In a debug build run <code>PRAGMA parser_trace=ON;</code> and parse five statements. Annotate every shift and reduce for <code>SELECT a+b*c FROM t;</code>.'],
@@ -280,7 +272,6 @@ export const phasesA = [
   ],
   beyond: [
     ['POST', 'Deep Dive into SQLite’s Internal Architecture (DEV)', 'https://dev.to/lovestaco/deep-dive-into-sqlites-internal-architecture-2fjl', 'A readable companion to arch.html.'],
-    ['BOOK', 'SQLite Database System Design and Implementation — Sibsankar Haldar', 'https://books.google.com/books/about/SQLite_Database_System_Design_and_Implem.html?id=OEJ1CQAAQBAJ', 'The only book-length tour of the internals; dated in places, still the best overview.'],
   ],
   ex: [
     ['warm', 'Print a parse tree', 'From gdb, call <code>sqlite3TreeViewSelect(0, p, 0)</code> inside <code>sqlite3Select()</code> for a three-way join with a correlated subquery. Label every node.'],

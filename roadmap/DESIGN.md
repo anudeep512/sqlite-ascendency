@@ -95,7 +95,7 @@ Three levels, always the same grammar:
 
 1. **Engine** — a canvas-2D wireframe globe sliced into the seven core layers (Interface → OS interface), exploded apart, with five modules on a tilted orbit (Foundations, Memory & threads, Extensions, Quality, Beyond). A dashed lime axis carries a moving packet from `SQL IN` to `BYTES OUT`.
 2. **Component map** — a procedurally generated terrain (contour blobs, building grids, conveyor chains, roads, a blue dot grid) seeded by component id. Lime triangle markers are topics; lime diamonds are source files.
-3. **Dossier** — a right-hand panel with a lime header bar: title, one or two sentences, progress, *How to learn it*, Read, Source, specimen (P05 workbench, P12 hex plate), Exercises, Checkpoint, then the optional *Further reading*.
+3. **Dossier** — a right-hand panel with a lime header bar: title, the topic’s aim, progress, then the *Study sections* (one collapsible card each, the first one open), the specimen (P05 workbench, P12 hex plate), and three closed blocks: *More practice*, *Reference* and *More to explore*.
 
 ## Colour
 
@@ -118,7 +118,8 @@ Archivo variable (wide, heavy, uppercase) for display and dossier titles; Archiv
 - **Marker**: lime circle with a down triangle (check when complete, orange when open) and a tag `[P12][TITLE][34%]`, counter-scaled so it stays 11px at any map zoom.
 - **Tick**: 18px square, ink-3 border, fills lime with a masked check.
 - **Tier tag**: Warm (outline), Deep (violet fill, white), Brutal (orange fill, dark ink).
-- **Further reading**: a closed `<details>` at the end of each dossier, after the exercises and checkpoint, labelled "optional, to go deeper".
+- **Study section**: a card with seven numbered parts, always in the same order: The question, Why it matters, The idea, Build it, Compare with the real code, Check yourself, Go deeper. Violet number tiles, lime diagrams on black, answers and hints behind dashed toggles. Build, Compare and Check each have one tick. Wide code and diagrams scroll inside their own box.
+- **Closed blocks**: harder exercises, sqlite.org pages with source files, and extra links come after the study sections, closed. They keep the ticks people saved before.
 
 ## Motion
 
