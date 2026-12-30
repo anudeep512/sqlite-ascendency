@@ -1,0 +1,230 @@
+{
+ "00.1": {
+  "line": 1596,
+  "out": "    1 -> 01\n  127 -> 7F\n  128 -> 81 00\n  300 -> 82 2C\n16383 -> FF 7F\n16384 -> 81 80 00"
+ },
+ "00.2": {
+  "line": 3931,
+  "out": "fprintf then die: 0 bytes in file\nwrite   then die: 6 bytes in file"
+ },
+ "00.3": {
+  "line": 88,
+  "out": "hello\nHELLO"
+ },
+ "01.1": {
+  "line": 1750,
+  "out": "integer|text|text|real|integer\ntext|text|real|text|integer"
+ },
+ "01.2": {
+  "line": 413,
+  "out": "a|1|one\na|2|new\nb|1|one\nb|3|new\nc|1|50"
+ },
+ "01.3": {
+  "line": 5575,
+  "out": "NULL|1|0|NULL\n3\nNOT IN:|0\nNOT EXISTS:|2"
+ },
+ "02.1": {
+  "line": 3631,
+  "out": "b: database is locked\nb waited 3 seconds: False\nn = 2"
+ },
+ "02.2": {
+  "line": 6556,
+  "out": "DELETE\n  in txn    ['j.db', 'j.db-journal']\n  committed ['j.db']\n  closed    ['j.db']\nWAL\n  in txn    ['j.db', 'j.db-shm', 'j.db-wal']\n  committed ['j.db', 'j.db-shm', 'j.db-wal']\n  closed    ['j.db']"
+ },
+ "03.1": {
+  "line": 993,
+  "out": "age > 35: bob cy\nage > 45: cy"
+ },
+ "03.2": {
+  "line": 1232,
+  "out": "a 6.0\nb 5.0\nc NULL\nnone NULL"
+ },
+ "03.3": {
+  "line": 104,
+  "out": "[('ann', None)]\n[('ann', None)]\nnot authorized\nnot authorized to use function: upper"
+ },
+ "04.1": {
+  "line": 1846,
+  "out": "pointers: [30, 36, 23, 19]\nin order: ['apple', 'bob', 'cherry', 'dan']\nfree    : 11 bytes\ntoo long: False"
+ },
+ "04.2": {
+  "line": 9207,
+  "out": "rows            binary tree   fanout 400   fanout 40\n1,000           10            2            2\n1,000,000       20            3            4\n1,000,000,000   30            4            6"
+ },
+ "04.3": {
+  "line": 2893,
+  "out": "crash at 1 : on disk (100, 0), after recovery (100, 0)\ncrash at 2 : on disk (70, 0), after recovery (100, 0)\ncrash at 3 : on disk (70, 30), after recovery (100, 0)\ncrash at 99: on disk (70, 30), after recovery (70, 30)"
+ },
+ "05.1": {
+  "line": 718,
+  "out": "compile (stopped in the planner, innermost call first):\n  whereShortCut\n  sqlite3WhereBegin\n  sqlite3Select\n  yy_reduce\n  sqlite3Parser\n  sqlite3RunParser\n  sqlite3Prepare\n  sqlite3LockAndPrepare\n  sqlite3_prepare_v2\nrun (stopped at the first read after the row lookup starts):\n  unixRead\n  sqlite3OsRead\n  readDbPage\n  getPageNormal\n  sqlite3PagerGet\n  getAndInitPage\n  moveToRoot\n  sqlite3BtreeTableMoveto\n  sqlite3VdbeExec\n  sqlite3Step\n  sqlite3_step"
+ },
+ "05.2": {
+  "line": 246,
+  "out": "separate files:\n  T half\n  T f\n  U half\none file:\n  T f"
+ },
+ "06.1": {
+  "line": 273,
+  "out": "x'0A'          BLOB:x'0A'\nx '0A'         ID:x STRING:'0A'\na>=.5          ID:a OP:>= FLOAT:.5\n\"a\"\"b\" -- hi   ID:\"a\"\"b\"\n1e3 1e         FLOAT:1e3 INTEGER:1 ID:e"
+ },
+ "06.2": {
+  "line": 599,
+  "out": "  2*3\n  1+6\nresult 7"
+ },
+ "06.3": {
+  "line": 254,
+  "out": "1|2|3\n1\n2\n4\nselect_\nselect"
+ },
+ "07.1": {
+  "line": 526,
+  "out": "0\ntable|t|2|CREATE TABLE t(a INT,   b   TEXT)\nindex|tb|3|CREATE INDEX tb ON t(b)\n2\nCREATE TABLE t(id INT,   b   TEXT)\n3"
+ },
+ "07.2": {
+  "line": 289,
+  "out": "meant :|1\ntypo  :|3\nactual:|3"
+ },
+ "08.1": {
+  "line": 900,
+  "out": "0  Init  0  11  0\n1  OpenRead  0  2  0\n2  Explain  2  0  216\n3  Rewind  0  10  0\n4  Column  0  1  1\n5  Le  2  9  1\n6  ReleaseReg  1  1  0\n7  Column  0  0  3\n8  ResultRow  3  1  0\n9  Next  0  4  0\n10  Halt  0  0  0\n11  Transaction  0  0  1\n12  Integer  5  2  0\n13  Goto  0  1  0"
+ },
+ "08.2": {
+  "line": 4597,
+  "out": "1. flattened\nQUERY PLAN\n`--SEARCH t USING INDEX ty (y=?)\n2. co-routine\nQUERY PLAN\n|--CO-ROUTINE (subquery-1)\n|  `--SCAN t\n`--SCAN (subquery-1)\n3. materialized\nQUERY PLAN\n|--MATERIALIZE q\n|  `--SCAN t\n|--SCAN q\n|--BLOOM FILTER ON q2 (x=?)\n`--SEARCH q2 USING AUTOMATIC COVERING INDEX (x=?)"
+ },
+ "08.3": {
+  "line": 1461,
+  "out": "70\n100 -> 70\nParam|3\nProgram|2"
+ },
+ "09.1": {
+  "line": 6567,
+  "out": "-- no index\nQUERY PLAN\n|--SCAN p\n`--USE TEMP B-TREE FOR ORDER BY\n-- (age, city)\nQUERY PLAN\n`--SEARCH p USING INDEX i1 (age>?)\n-- (city, age)\nQUERY PLAN\n`--SEARCH p USING INDEX i2 (city=? AND age>?)\n-- (city, age, name)\nQUERY PLAN\n`--SEARCH p USING COVERING INDEX i3 (city=? AND age>?)"
+ },
+ "09.2": {
+  "line": 2065,
+  "out": "before ANALYZE:\nQUERY PLAN\n`--SEARCH ev USING INDEX b_kind (kind=?)\n77\nafter ANALYZE:\nQUERY PLAN\n`--SEARCH ev USING INDEX a_user (user=?)\n77\nb_kind|10000 5000\na_user|10000 1"
+ },
+ "09.3": {
+  "line": 5859,
+  "out": "N=1: A-B-C-D 143 6\nN=2: B-C-D-A 97 12\nN=3: B-C-D-A 97 18\ntrue best: B-C-D-A 97"
+ },
+ "10.1": {
+  "line": 6767,
+  "out": "row: 20\nrow: 30"
+ },
+ "10.2": {
+  "line": 3070,
+  "out": "rowid 1 record 05 02 11 00 09 03 e8 68 69\nserial type  2: 2 bytes -> 1000\nserial type 17: 2 bytes -> 'hi'\nserial type  0: 0 bytes -> None\nserial type  9: 0 bytes -> 1"
+ },
+ "10.3": {
+  "line": 1945,
+  "out": "room for  1000:  50 runs\nroom for 10000:   5 runs\nroom for 100000:   1 runs\nall sorted correctly"
+ },
+ "11.1": {
+  "line": 880,
+  "out": "0|1|1\n0|0|1|1|0\n0|0\n 7 |integer|7\n1e3|integer|1000\n0x10|integer|0\n12abc|integer|12"
+ },
+ "11.2": {
+  "line": 1291,
+  "out": "7C17614B13311332\n0B|00|01\n6|5768656C6C6F\nC70C7477"
+ },
+ "12.1": {
+  "line": 2055,
+  "out": "page 1: table leaf       2 cells\npage 2: table interior   1 cells\npage 3: index interior   1 cells\npage 4: index leaf      20 cells\npage 5: index leaf      39 cells\npage 6: table leaf      39 cells\npage 7: table leaf      21 cells"
+ },
+ "12.2": {
+  "line": 1240,
+  "out": "payload  local  overflow pages\n   4003   4003      0\n   4061   4061      0\n   4062    489      1\n   5003    911      1\n   8003   3911      1\n 100004   1796     24"
+ },
+ "12.3": {
+  "line": 8055,
+  "out": "ascending   1357 pages, about 95% full\nrandom      1516 pages, about 85% full"
+ },
+ "12.4": {
+  "line": 6881,
+  "out": "filled       : 1117 pages, 0 free\ndeleted 90%  : 1117 pages, 1003 free\nadded some   : 1117 pages, 557 free\nafter VACUUM : 560 pages, 0 free"
+ },
+ "13.1": {
+  "line": 4369,
+  "out": "create journal\nwrite  journal    512 bytes at 0\nwrite  journal      4 bytes at 512\nwrite  journal   4096 bytes at 516\nwrite  journal      4 bytes at 4612\nwrite  journal      4 bytes at 4616\nwrite  journal   4096 bytes at 4620\nwrite  journal      4 bytes at 8716\nsync   journal\nwrite  journal     12 bytes at 0\nsync   journal\nwrite  database  4096 bytes at 0\nwrite  database  4096 bytes at 4096\nsync   database\ndelete journal  <- commit"
+ },
+ "13.2": {
+  "line": 5225,
+  "out": "journal size > 0: True\ncrash.db      [('old', 5000)]\nnojournal.db  [('new', 4464), ('old', 536)]\njournal left: False"
+ },
+ "13.3": {
+  "line": 4692,
+  "out": "room   even   skewed   looping over 101 pages\n  50   9484     6027     10000\n 100   8992     2484     10000\n 101   8981     2419       101\n 200   8061      895       101"
+ },
+ "14.1": {
+  "line": 3627,
+  "out": "A starts:        v1\nB starts:        v2\nA, B, writer:    v1 v2 v3\nA starts again:  v3\nB tries to write: database is locked SQLITE_BUSY_SNAPSHOT"
+ },
+ "14.2": {
+  "line": 1032,
+  "out": "intact:  6 valid frames, last commit at frame 6\ndamaged: 3 valid frames, last commit at frame 3\nSQLite sees rows: [0]"
+ },
+ "14.3": {
+  "line": 2287,
+  "out": "no reader        WAL   3 MB, copied 499 of 499 frames\nreader open      WAL  17 MB, copied 0 of 4528 frames\nstill open       WAL  35 MB, copied 0 of 9075 frames\nreader finished  WAL  35 MB, copied 542 of 542 frames"
+ },
+ "15.1": {
+  "line": 221,
+  "out": "create table              4 writes    8716 bytes   3 syncs\n1 insert                 10 writes   16924 bytes   3 syncs\n3 rows, 1 statement      10 writes   16924 bytes   3 syncs\nread all                  0 writes       0 bytes   0 syncs"
+ },
+ "15.2": {
+  "line": 2343,
+  "out": "we lock through a:                 another process is refused\nwe open and close b:               another process gets the lock\na is still open: True"
+ },
+ "16.1": {
+  "line": 651,
+  "out": "a is slot 0, b is slot 1\nafter giving a back, c is slot 0\nhits 5, too big 1, pool empty 1"
+ },
+ "16.2": {
+  "line": 835,
+  "out": "tried at least 100 failures: yes\nnearly all reported NOMEM:   yes\nruns that leaked memory:     0"
+ },
+ "16.3": {
+  "line": 3398,
+  "out": "library is thread-safe: True\none connection shared:  []\none connection each:    [('b',)]"
+ },
+ "17.1": {
+  "line": 755,
+  "out": "two arguments:\nQUERY PLAN\n`--SCAN generate_series VIRTUAL TABLE INDEX 0x3:\n100\na condition on value:\nQUERY PLAN\n`--SCAN generate_series VIRTUAL TABLE INDEX 0x103:\n6\ndescending, with a limit:\nQUERY PLAN\n`--SCAN generate_series VIRTUAL TABLE INDEX 0x2b:\n1000000000\n999999999"
+ },
+ "17.2": {
+  "line": 3594,
+  "out": "the inverted index (word, document, position):\ncat|2|2\ncat|3|2\nfox|1|2\nfox|3|0\nfox|3|3\nsearch:\n3|fox and cat, fox\nshadow tables:\nd_data\nd_idx\nd_content\nd_docsize\nd_config"
+ },
+ "18.1": {
+  "line": 4555,
+  "out": "NoREC, real SQLite:   3000 queries, no mismatch\nNoREC, planted bug:   mismatch at query 3: (a <= 'x')\nTLP adds up to 60:    True"
+ },
+ "18.2": {
+  "line": 563,
+  "out": "1 test    branches 1/2   MC/DC: 0/3 none\n2 tests   branches 2/2   MC/DC: 0/3 none\n4 tests   branches 2/2   MC/DC: 3/3 a b c\n2 tests notice that c was forgotten: False\n4 tests notice that c was forgotten: True"
+ },
+ "19.1": {
+  "line": 2233,
+  "out": "no index          30710 VM steps    9999 rows scanned   1 sorts\nagain             30710 VM steps    9999 rows scanned   1 sorts\nindex (a)          1011 VM steps       0 rows scanned   1 sorts\nindex (a,b)         408 VM steps       0 rows scanned   0 sorts"
+ },
+ "19.2": {
+  "line": 3402,
+  "out": "autocommit         1000 rows, 1000 commits\none transaction    1000 rows,    1 commits"
+ },
+ "20.1": {
+  "line": 2513,
+  "out": "by SQL:  sent 69 bytes, same data: False\nby page: sent 12288 bytes, same data: True"
+ },
+ "20.2": {
+  "line": 4981,
+  "out": "rows 1 and 2      pages clash: True   rows clash: False\nrows 1 and 2000   pages clash: False  rows clash: False\nthe same row      pages clash: True   rows clash: True"
+ },
+ "21.1": {
+  "line": 48,
+  "out": "60 statements -> 3, after 87 runs\nCREATE TABLE t(k TEXT PRIMARY KEY, v)\nINSERT INTO t VALUES('1', 'one')\nINSERT INTO t VALUES(1, 'int')"
+ },
+ "21.2": {
+  "line": 830,
+  "out": "Auto-merging lib.c\nprivate now:\n  version 2\n\n  open()\n  read() + my_log()\n  close()\n  backup()\nmy changes, and nothing else:\n  -read()\n  +read() + my_log()"
+ }
+}

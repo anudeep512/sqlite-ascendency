@@ -764,7 +764,7 @@ $('#pm-import').addEventListener('change', async e => {
   try {
     const j = JSON.parse(await f.text()); const s = j.state || j;
     if (typeof s !== 'object' || Array.isArray(s)) throw new Error('shape');
-    state = Object.fromEntries(Object.entries(s).filter(([k, v]) => /^[rcxqm]:/.test(k) && v));
+    state = Object.fromEntries(Object.entries(s).filter(([k, v]) => /^[rcxqms]:/.test(k) && v));
     save(); syncBoxes(); update(); status.textContent = `Imported ${Object.keys(state).length} ticks.`;
   } catch (err) { status.textContent = 'That file is not a progress export. Nothing was changed.'; }
   e.target.value = '';

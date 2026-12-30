@@ -55,6 +55,7 @@ Stop any server with `Ctrl + C`.
 | `server.mjs` | Zero-dependency static server |
 | `fonts/` | Self-hosted web fonts |
 | `src/` | Source modules that generate `index.html` |
+| `src/sections/` | The study sections, their book references and recorded example output |
 | `DESIGN.md` | Design notes |
 
 ## Rebuilding
@@ -64,3 +65,35 @@ After editing files in `src/`, run this from `roadmap/`:
 ```
 node src/build.mjs
 ```
+
+## Study sections
+
+Each of the 22 topics is split into short study sections, 57 in all. They live in `src/sections/`, and every one has the same seven parts:
+
+| Part | Fields | Rule |
+| --- | --- | --- |
+| 1 The question | `t`, `q` | A title and one plain question |
+| 2 Why it matters | `why` | |
+| 3 The idea | `idea`, `fig`, `eg` | Explained on the page, with a diagram (66 characters wide at most) and a small example that runs |
+| 4 Build it | `build` | `task`, `in`, `out`, and at least two `hints` |
+| 5 Compare with the real code | `cmp` | One function (`f`, `fn`), one question (`q`), one answer (`a`) |
+| 6 Check yourself | `check` | Exactly three `[question, answer]` pairs |
+| 7 Go deeper | `deeper` | Each entry names the exact chapter or section (`where`) and what to get from it (`get`). Never only a title |
+
+Check them after an edit. `BUILD` is a folder in which you have built SQLite, so that it holds `sqlite3` and `sqlite3.c`:
+
+```
+node src/check-sections.mjs                          # structure, and that each function exists
+BUILD=~/sqlite/bld node src/check-sections.mjs --run    # also runs every example
+BUILD=~/sqlite/bld node src/check-sections.mjs --write  # runs them and saves output and line numbers
+```
+
+The output shown on the page comes from `src/sections/recorded.json`, which `--write` creates. The build folder needs FTS5 enabled, and the examples need Linux with Python 3, git, gdb and strace.
+
+### Book references
+
+All books are listed in `src/sections/refs.mjs`. Chapter and section names were checked in December 2026 against each book's or site's own table of contents. Where that was not possible, the entry has a `note`, and the page shows it:
+
+- *Database System Concepts*: the section numbers are the readings that CMU 15-445 (Fall 2025) assigns.
+- *Modern C*: section numbers come from the 2017 draft. Chapter names match the current edition.
+- Haldar, *SQLite Database System Design and Implementation*: chapter name and first page only.

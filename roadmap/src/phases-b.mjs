@@ -21,8 +21,8 @@ export const phasesB = [
   ],
   beyond: [
     ['POST', 'How the SQLite Virtual Machine Works — Ben Johnson (fly.io)', 'https://fly.io/blog/sqlite-virtual-machine/', 'Bytecode, registers and cursors with diagrams.'],
-    ['COURSE', 'CMU 15-445 Fall 2025 — query execution lectures', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'Processing models; compare SQLite’s compiled-bytecode model with Volcano iterators.'],
-    ['PAPER', 'Efficiently Compiling Efficient Query Plans for Modern Hardware — Neumann (VLDB 2011)', 'https://www.vldb.org/pvldb/vol4/p539-neumann.pdf', 'The data-centric compilation alternative; useful contrast with bytecode.'],
+    ['COURSE', 'CMU 15-445 Fall 2025: #13 Query Execution I and #14 Query Execution II', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'Compare SQLite’s bytecode with the iterator model in #13. Textbook: DSC §15.1 to §15.3 and §15.7.'],
+    ['PAPER', 'Efficiently Compiling Efficient Query Plans for Modern Hardware — Neumann (VLDB 2011)', 'https://www.vldb.org/pvldb/vol4/p539-neumann.pdf', 'Read §3.1. It shows the alternative: compile the query to machine code.'],
   ],
   ex: [
     ['warm', 'Annotate twelve programs', 'For a point lookup, range scan, ORDER BY with and without index, GROUP BY, DISTINCT, IN (subquery), EXISTS, a correlated subquery, UNION ALL, a window function and a recursive CTE: capture EXPLAIN (build with <code>SQLITE_ENABLE_EXPLAIN_COMMENTS</code>) and name the C function that emitted each opcode, using <code>PRAGMA vdbe_addoptrace=ON</code>.'],
@@ -56,10 +56,9 @@ export const phasesB = [
     ['src/util.c', '<code>sqlite3LogEst()</code>: costs are stored as 10×log2 values.'],
   ],
   beyond: [
-    ['COURSE', 'CMU 15-445 Fall 2025 — query planning & optimisation lectures', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'Cost models, join enumeration, statistics.'],
-    ['PAPER', 'How Good Are Query Optimizers, Really? (VLDB 2015)', 'https://www.vldb.org/pvldb/vol9/p204-leis.pdf', 'Cardinality estimation is the weak link; read it before tuning stat4.'],
+    ['COURSE', 'CMU 15-445 Fall 2025: #15 and #16 Query Planning & Optimization', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'Cost models, statistics and join order. Textbook: DSC ch. 16.'],
+    ['PAPER', 'How Good Are Query Optimizers, Really? (VLDB 2015)', 'https://www.vldb.org/pvldb/vol9/p204-leis.pdf', 'Read §3.1, §3.2 and §6.1: wrong row estimates are the weak link.'],
     ['POST', 'SQLite Query Optimisation — how the planner thinks and where it goes wrong', 'https://gauravsarma1992.medium.com/you-write-a-query-against-a-table-with-500-000-rows-and-an-index-on-the-column-youre-filtering-by-5ff446fe03d2', 'Practical failure patterns.'],
-    ['BOOK', 'SQLite Internals Handbook — ch. 5, The Query Planner (community)', 'https://rumitx.com/books/sqlite/05-the-query-planner.html', 'A community handbook chapter on WhereLoop costs and EQP verbs. Verify against source.'],
     ['POST', 'Inside SQLite’s Frontend: the query optimizer (DEV)', 'https://dev.to/lovestaco/inside-sqlites-frontend-how-the-query-optimizer-makes-your-sql-fast-3ij', 'Gentle companion reading.'],
   ],
   ex: [
@@ -93,8 +92,7 @@ export const phasesB = [
   ],
   beyond: [
     ['POST', 'How the SQLite Virtual Machine Works — Ben Johnson', 'https://fly.io/blog/sqlite-virtual-machine/', ''],
-    ['BOOK', 'Crafting Interpreters, Part III (clox)', 'https://craftinginterpreters.com/a-bytecode-virtual-machine.html', 'Build a bytecode VM yourself: dispatch, stacks, values.'],
-    ['PAPER', 'The Implementation of Lua 5.0', 'https://www.lua.org/doc/jucs05.pdf', 'The classic argument for register VMs over stack VMs — SQLite made the same choice.'],
+    ['PAPER', 'The Implementation of Lua 5.0', 'https://www.lua.org/doc/jucs05.pdf', 'Read §7 "The Virtual Machine": the argument for registers instead of a stack.'],
     ['REPO', 'fabubaker/sqlite — JIT-compiling SQLite queries with LibJIT', 'https://github.com/fabubaker/sqlite', 'A research fork that compiles VDBE programs to machine code.'],
   ],
   ex: [
@@ -162,7 +160,7 @@ export const phasesB = [
   ],
   beyond: [
     ['POST', 'SQLite Internals: Pages & B-trees — Ben Johnson', 'https://fly.io/blog/sqlite-internals-btree/', 'Re-read now with the source open.'],
-    ['COURSE', 'CMU 15-445 Fall 2025 — #08 B+Trees and index concurrency', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', ''],
+    ['COURSE', 'CMU 15-445 Fall 2025: #08 Indexes & Filters I and #10 Index Concurrency Control', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', '#08 covers B+trees (DSC §14.1 to §14.4). #10 covers latches (DSC §18.10.2), which SQLite does not need.'],
     ['REPO', 'FQLite — SQLite forensic toolkit', 'https://github.com/pawlaszczyk/fqlite', 'Recovers deleted records from freelist pages, freeblocks and unallocated space.'],
     ['REPO', 'sqlite-forensic — read-only carving toolkit', 'https://github.com/SecurityRonin/sqlite-forensic', 'Carves deleted records (freelist, in-page, dropped tables, WAL) and benchmarks against undark and fqlite.'],
     ['PAPER', 'Making the Invisible Visible — recovering deleted SQLite records (Pawlaszczyk, 2021)', 'https://conceptechint.net/index.php/CFATI/article/download/17/6', 'How deleted cells survive inside pages.'],
@@ -203,10 +201,9 @@ export const phasesB = [
   ],
   beyond: [
     ['POST', 'How SQLite helps you do ACID — Ben Johnson', 'https://fly.io/blog/sqlite-internals-rollback-journal/', ''],
-    ['BOOK', 'OSTEP — Crash Consistency: FSCK and Journaling', 'https://pages.cs.wisc.edu/~remzi/OSTEP/', 'The filesystem side of the same problem.'],
-    ['PAPER', 'All File Systems Are Not Created Equal (OSDI ’14)', 'https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai', 'Re-read the SQLite findings now.'],
-    ['COURSE', 'CMU 15-445 Fall 2025 — #04 Buffer Pools; logging and recovery lectures', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'Contrast ARIES-style redo/undo with SQLite’s page-image undo journal.'],
-    ['VIDEO', 'CMU 15-445 #04 Memory Management & Buffer Pools', 'https://www.youtube.com/watch?v=8-2yv4z0VZc', 'Covers LRU-K, ARC and ghost caches — useful for capstone C09.'],
+    ['PAPER', 'All File Systems Are Not Created Equal (OSDI ’14)', 'https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai', 'Read §4.1, §4.3 and §4.4.'],
+    ['COURSE', 'CMU 15-445 Fall 2025: #04 Memory Management, #21 Database Logging, #22 Database Recovery', 'https://15445.courses.cs.cmu.edu/fall2025/schedule.html', 'Compare ARIES (DSC §19.1 to §19.9) with SQLite’s journal of old pages.'],
+    ['VIDEO', 'CMU 15-445 #04 Memory Management', 'https://www.youtube.com/watch?v=8-2yv4z0VZc', 'Covers LRU-K, ARC and ghost caches — useful for capstone C09.'],
   ],
   ex: [
     ['warm', 'Syscalls to steps', 'Take your Phase 02 strace of a DELETE-mode commit and label each syscall with the step number from atomiccommit.html and the C function that issued it.'],

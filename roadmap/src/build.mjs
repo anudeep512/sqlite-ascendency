@@ -1,5 +1,5 @@
 // Builds ../index.html (the 3D engine atlas) from the data modules.
-// Run: node src/build.mjs     The previous long-scroll generator lives in src/legacy/.
+// Run: node src/build.mjs    
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -8,7 +8,8 @@ import { phasesB } from './phases-b.mjs';
 import { phasesC } from './phases-c.mjs';
 import { projects } from './projects.mjs';
 import { docs } from './docs.mjs';
-import { method, more } from './learn.mjs';
+import { more } from './learn.mjs';
+import { sections } from './sections/index.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -22,19 +23,6 @@ const docUrl = slug => /^https?:/.test(slug) ? slug : `https://sqlite.org/${slug
 const docMap = new Map(docs.map(([slug, title, ph]) => [slug, { slug, title, ph }]));
 const pad3 = n => String(n).padStart(3, '0');
 const shortTitle = t => t.replace(/ — .*/, '');
-
-function firstSentence(html) {
-  const re = /[.!?](?=\s+[A-Z<])/g;
-  let m;
-  while ((m = re.exec(html))) {
-    const before = html.slice(0, m.index + 1);
-    if (/\b(e\.g|i\.e|vs|etc|Dr)\.$/.test(before)) continue;
-    if ((before.match(/</g) || []).length !== (before.match(/>/g) || []).length) continue;
-    if (strip(before).length < 90) continue; // too terse alone: keep the next sentence too
-    return before;
-  }
-  return html;
-}
 
 // every doc appears somewhere: unlisted docs go to their primary phase as "skim"
 const listed = new Set(phases.flatMap(p => p.read.map(r => r[0])));
@@ -54,8 +42,8 @@ for (const p of phases) {
     if (seen.has(key)) continue; seen.add(key); out.push(b);
   }
   p.further = out;
-  p.method = method[p.num] || [];
-  if (!p.method.length) console.warn('no method for', p.num);
+  p.sections = sections[p.num] || [];
+  if (!p.sections.length) throw new Error('no study sections for ' + p.num);
 }
 
 function barcode(str, h = 22) {
@@ -242,6 +230,43 @@ function workbench() {
   }).join('');
 }
 
+// ---------- study sections (the seven-part format; data in src/sections/) ----------
+const recorded = JSON.parse(readFileSync(join(HERE, 'sections', 'recorded.json'), 'utf8'));
+const PIN = 'https://github.com/anudeep512/sqlite-ascendency/blob/60cc07c577458a1705bf93ae9e2060647d1e580b/';
+const LANG = { c: 'C', sql: 'SQL', py: 'Python', sh: 'Shell' };
+const RUN = { sql: '"$BUILD/sqlite3" :memory: < eg.sql', py: 'python3 eg.py', sh: 'bash eg.sh' };
+// Section text may use a few inline tags; everything else is escaped.
+const rich = t => String(t).replace(/&(?!(?:[a-z]+|#\d+);)/g, '&amp;').replace(/<(?!\/?(?:code|em|strong|sup|sub)>)/g, '&lt;');
+const block = t => esc(t.replace(/^\n+/, '').trimEnd());
+const answer = (label, a) => `<details class="ans"><summary>${label}${ICON.chev}</summary><p>${rich(a)}</p></details>`;
+function studySection(n, x, i) {
+  const id = `${n}.${i + 1}`, rec = recorded[id], uid = `eg-${n}-${i + 1}`;
+  if (!rec) throw new Error(`no recorded example for ${id}: run check-sections.mjs --write ${n}`);
+  const run = x.eg.lang === 'c' ? (x.eg.api ? 'cc -I"$BUILD" eg.c "$BUILD/sqlite3.c" -o eg -lpthread -ldl -lm && ./eg' : 'cc eg.c -o eg -lpthread && ./eg') : RUN[x.eg.lang];
+  const usesBuild = /\$BUILD/.test(run + x.eg.code);
+  const part = (k, name, body, tk = '') => `<section class="pt"><h5><span class="pn">${k}</span>${name}${tk}</h5>${body}</section>`;
+  const tk = (k, what) => tick(`s:${n}:${i}:${k}`, `Done: ${what} ${id}`);
+  const refs = x.deeper.map(d => `<li><span class="ty">${d.kind}</span><div>${ext(d.url, esc(d.title))}<p class="wh"><b>Read:</b> ${rich(d.where)}</p><p>${rich(d.get)}</p>${d.note ? `<p class="nt">${esc(d.note)}</p>` : ''}</div></li>`).join('');
+  return `<li class="st-sec"><details${i === 0 ? ' open' : ''}><summary><span class="st-n">${id}</span><div class="st-t"><h4>${esc(x.t)}</h4><span>${rich(x.q)}</span></div>${ICON.chev}</summary>
+  <div class="st-b">
+    ${part(1, 'The question', `<p class="big">${rich(x.q)}</p>`)}
+    ${part(2, 'Why it matters', `<p>${rich(x.why)}</p>`)}
+    ${part(3, 'The idea', `${x.idea.map(p => `<p>${rich(p)}</p>`).join('')}
+      <pre class="fig" tabindex="0" role="img" aria-label="Diagram: ${esc(x.t)}">${block(x.fig)}</pre>
+      <div class="cmd"><div class="cmd-h"><h6>Try it: eg.${x.eg.lang}</h6><button type="button" class="copy" data-target="${uid}" aria-label="Copy the ${LANG[x.eg.lang]} example">${ICON.copy}<span class="lbl">Copy</span></button></div><pre id="${uid}" tabindex="0"><code>${block(x.eg.code)}</code></pre>
+      <div class="cmd-h"><h6>Run it in an empty folder</h6></div><pre tabindex="0"><code>${esc(run)}</code></pre>
+      <div class="cmd-h"><h6>It prints</h6></div><pre class="outp" tabindex="0"><code>${esc(rec.out)}</code></pre></div>
+      ${usesBuild ? '<p class="fine2"><code>$BUILD</code> is the folder where you built SQLite. The commands are in <a class="xl" href="#/s/fd/05">topic P05</a>.</p>' : ''}`)}
+    ${part(4, 'Build it', `<p>${rich(x.build.task)}</p>
+      <div class="io"><div><h6>Input</h6><pre tabindex="0">${block(x.build.in)}</pre></div><div><h6>Expected result</h6><pre tabindex="0">${block(x.build.out)}</pre></div></div>
+      <details class="ans"><summary>Hints${ICON.chev}</summary><ul>${x.build.hints.map(h => `<li>${rich(h)}</li>`).join('')}</ul></details>`, tk('b', 'built'))}
+    ${part(5, 'Compare with the real code', `<p class="src">${ext(`${PIN}${x.cmp.f}#L${rec.line}`, `<code>${esc(x.cmp.f)}</code>, line ${rec.line}`)}: <code>${esc(cmpName(x.cmp.fn))}</code></p><p>${rich(x.cmp.q)}</p>${answer('Answer', x.cmp.a)}`, tk('c', 'compared'))}
+    ${part(6, 'Check yourself', `<ol class="ck">${x.check.map(([q, a]) => `<li><p>${rich(q)}</p>${answer('Answer', a)}</li>`).join('')}</ol>`, tk('k', 'checked'))}
+    ${part(7, 'Go deeper', `<ul class="refl">${refs}</ul>`)}
+  </div></details></li>`;
+}
+const cmpName = f => f.replace(/^static (?:int|void) /, '').replace(/^(?:int|void) \*?/, '').replace(/\($/, '').replace(/^#+ (?!define)/, '').replace(/: $/, '');
+
 // ---------- dossiers ----------
 const ORDER = phases.map(p => p.num);
 function dossier(p, idx) {
@@ -262,16 +287,18 @@ function dossier(p, idx) {
   <div class="ds-scroll">
     <div class="ds-hero">
       <h2 id="d${n}-h" tabindex="-1">${esc(p.title)}</h2>
-      <p class="ds-obj">${firstSentence(p.objective)}</p>
+      <p class="ds-obj">${p.objective}</p>
       <div class="ds-meter"><span class="ds-track" aria-hidden="true"><span class="ds-fill" data-pf="${n}"></span></span><output data-pp="${n}">0%</output><span class="vh"> complete</span></div>
     </div>
-    <section class="ds-sec"><h3>How to learn it</h3><ol class="steps">${p.method.map(m => `<li>${esc(m)}</li>`).join('')}</ol></section>
-    <section class="ds-sec"><h3>Read <span class="n">${p.read.length}</span></h3><ul class="chips">${p.read.map(r => readLi(r[0])).join('')}</ul>${p.skim.length ? `<details class="skim"><summary>+ ${p.skim.length} more to skim ${ICON.chev}</summary><ul class="chips">${p.skim.map(readLi).join('')}</ul></details>` : ''}</section>
-    <section class="ds-sec"><h3>Source <span class="n">${nSrc}</span></h3><ul class="rows">${code}</ul></section>
+    <section class="ds-sec"><h3>Study sections <span class="n">${p.sections.length}</span></h3><ol class="study">${p.sections.map((x, i) => studySection(n, x, i)).join('')}</ol></section>
     ${specimen}
-    <section class="ds-sec"><h3>Exercises <span class="n">${p.ex.length}</span></h3><ol class="exs">${exs}</ol></section>
-    <section class="ds-sec"><h3>Checkpoint <span class="n">${p.check.length}</span></h3><ol class="rows checks">${checks}</ol></section>
-    <details class="further"><summary>Further reading <span class="n">${p.further.length}</span><span class="opt">optional, to go deeper</span>${ICON.chev}</summary><ul>${further}</ul></details>
+    <details class="further extra"><summary>More practice <span class="n">${p.ex.length + p.check.length}</span><span class="opt">harder exercises, and questions on the whole topic</span>${ICON.chev}</summary><div>
+      <h3>Exercises</h3><ol class="exs">${exs}</ol>
+      <h3>Questions on the whole topic</h3><ol class="rows checks">${checks}</ol></div></details>
+    <details class="further extra"><summary>Reference <span class="n">${p.read.length + p.skim.length + nSrc}</span><span class="opt">sqlite.org pages and source files, for looking things up</span>${ICON.chev}</summary><div>
+      <h3>sqlite.org pages</h3><ul class="chips">${p.read.map(r => readLi(r[0])).join('')}</ul>${p.skim.length ? `<details class="skim"><summary>+ ${p.skim.length} more ${ICON.chev}</summary><ul class="chips">${p.skim.map(readLi).join('')}</ul></details>` : ''}
+      <h3>Source files</h3><ul class="rows">${code}</ul></div></details>
+    ${p.further.length ? `<details class="further"><summary>More to explore <span class="n">${p.further.length}</span><span class="opt">talks, articles and projects</span>${ICON.chev}</summary><ul>${further}</ul></details>` : ''}
     <nav class="ds-nav" aria-label="Neighbouring topics">${prev ? `<a href="#/s/${secOf[prev.num].id}/${prev.num}"><span>Previous · P${prev.num}</span><b>${esc(shortTitle(prev.title))}</b></a>` : ''}${next ? `<a class="next" href="#/s/${secOf[next.num].id}/${next.num}"><span>Next · P${next.num}</span><b>${esc(shortTitle(next.title))}</b></a>` : ''}</nav>
   </div>
 </article>`;
@@ -340,9 +367,10 @@ const DATA = {
 };
 
 // ---------- assemble ----------
-const fontsCss = readFileSync(join(HERE, 'legacy', 'build-v1.mjs'), 'utf8').match(/@font-face\{[^}]+\}/g).join('\n');
+const fontsCss = readFileSync(join(HERE, 'fonts.css'), 'utf8').trim();
 const css = readFileSync(join(HERE, 'atlas.css'), 'utf8').replace('/*__FONTS__*/', fontsCss).replace('/*__HXRULES__*/', HX_RULES);
 const js = readFileSync(join(HERE, 'client.js'), 'utf8');
+const secTotal = phases.reduce((s, p) => s + p.sections.length, 0);
 const exTotal = phases.reduce((s, p) => s + p.ex.length, 0);
 
 const html = `<!doctype html>
@@ -351,7 +379,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${TITLE}</title>
-<meta name="description" content="A 3D, hands-on atlas of SQLite: every engine component, ${phases.length} topics, all ${docs.length} sqlite.org documents, ${exTotal} exercises and ${projects.length} capstone builds.">
+<meta name="description" content="A 3D, hands-on atlas of SQLite: every engine component, ${phases.length} topics, all ${docs.length} sqlite.org documents, ${secTotal} short study sections, ${exTotal} exercises and ${projects.length} capstone builds.">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Archivo-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/MartianMono-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
